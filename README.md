@@ -37,8 +37,6 @@
 
 > **무인 매장 AI 실시간 관제 시스템** ・ 솔데스크 4인 팀 ・ 2026.07 ~ 2026.10
 > **역할: 고객센터 · 구독결제 · AI 상담 도메인 담당 — DB 설계, Spring Boot API, FastAPI AI 서버, React 화면 + 팀 공통 UI 가이드라인**
-> 📝 [팀 프로젝트 전체 소개(노션)](https://app.notion.com/p/2-PL-AI-DA-FE-LLM-3c26346862fc80f0bf2efbbc1b73688c) — 기획 배경, 시스템 아키텍처, API 설계, ERD, 멘토 피드백 ・ 🗄️ [ERD](https://www.erdcloud.com/d/6byApqh62bZJSc3ei)
-
 무인 매장 CCTV 영상을 엣지 장비(Jetson Nano)와 GPU 서버(NVIDIA H200)의 AI가 분석해 이상행동 6종을 감지하고,
 점주에게 웹 · 문자 · 메일로 알리는 관제 서비스입니다. 저는 **점주와 고객이 직접 만나는 영역 — 고객센터, 구독 · 결제, AI 상담**을 맡아
 테이블 설계부터 화면까지 한 사람이 끝까지 만들었습니다.
@@ -178,7 +176,143 @@
 ### 🗄️ DB 설계 — 고민한 것과 선택
 
 고객센터 · 구독결제 · 챗봇 도메인의 테이블 **14개**를 설계했습니다.
-`NOTICE` `QA` `QA_SEND_LOG` `ATTACH` `CHAT_SESSION` `CHAT_LOG` `CHAT_MENU` `CHAT_STATS_AI` `SHOP_PLAN` `SHOP_ORDER` `SHOP_ORDER_PENDING` `SHOP_ORDER_LOG` `SHOP_PAYMENT` `SHOP_REFUND`
+(`MEMBER` · `MANAGER` · `SHOP`은 다른 팀원이 만든 테이블로, 연결 관계만 표시했습니다.)
+
+**구독 · 결제**
+
+```mermaid
+erDiagram
+    MEMBER ||--o{ SHOP_ORDER : "구독"
+    SHOP ||--o| SHOP_ORDER : "매장 연결(확정 시)"
+    SHOP_PLAN ||--o{ SHOP_ORDER : "요금제"
+    SHOP_ORDER ||--o{ SHOP_ORDER_PENDING : "대수 · 기간 변경 신청"
+    SHOP_ORDER ||--o{ SHOP_ORDER_LOG : "결제 · 연결 · 갱신 · 취소 이력"
+    SHOP_ORDER ||--o{ SHOP_PAYMENT : "결제 / 결제취소 행"
+    SHOP_PAYMENT ||--o| SHOP_REFUND : "환불 계좌 · 처리 상태"
+
+    SHOP_PLAN {
+        number NO PK
+        string PNAME
+        int PMONTH "이용 기간"
+        int MINCCTV "대수 구간"
+        int MAXCCTV
+        number BPRICE "대당 단가"
+    }
+    SHOP_ORDER {
+        string NO PK "랜덤 주문번호"
+        number MNO FK
+        number PNO FK
+        number SNO FK "결제 시점엔 비어 있음"
+        int CCNT "CCTV 대수"
+        number BPRICE "결제 시점 단가 복사"
+        number TOTALPRICE
+        string SDATE
+        string EDATE
+        int STATUS
+    }
+    SHOP_ORDER_PENDING {
+        number NO PK
+        string ONO FK
+        int CCNT "변경할 대수"
+        int PMONTH
+        number TOTALPRICE "신청 때 결제한 금액"
+        int STATUS "대기 · 승인 · 반려"
+        string MEMO "반려 사유"
+    }
+    SHOP_ORDER_LOG {
+        number NO PK
+        string ONO FK
+        int ACTION "0 결제 1 연결 2 갱신 3 취소"
+        number AMOUNT
+        int CCNT
+        number BPRICE
+    }
+    SHOP_PAYMENT {
+        number NO PK
+        string ONO FK
+        number PRICE
+        int PMETHOD
+        int PSTATUS "0 완료 1 실패 2 취소"
+    }
+    SHOP_REFUND {
+        number NO PK
+        string ONO FK
+        number PAYMENTNO FK
+        number AMOUNT
+        int STATUS "0 대기 1 완료"
+    }
+```
+
+**고객센터 · 챗봇**
+
+```mermaid
+erDiagram
+    MEMBER ||--o{ QA : "회원 문의 (비회원은 MNO 없음)"
+    MANAGER ||--o{ QA : "관리자 답변"
+    MANAGER ||--o{ NOTICE : "작성"
+    QA ||--o{ QA_SEND_LOG : "답변 알림 · 인증 메일"
+    QA ||--o{ ATTACH : "TNAME + BNO"
+    NOTICE ||--o{ ATTACH : "TNAME + BNO"
+    MEMBER ||--o{ CHAT_SESSION : "상담 (비회원은 GNO)"
+    CHAT_SESSION ||--o{ CHAT_LOG : "대화"
+    CHAT_MENU ||--o{ CHAT_MENU : "3단계 메뉴 (PNO)"
+    CHAT_MENU ||--o{ CHAT_LOG : "선택한 메뉴"
+    CHAT_SESSION |o--o| QA : "관리자 문의로 연결"
+
+    QA {
+        number NO PK
+        number MNO FK "비회원은 NULL"
+        string PW "비회원만, 암호화"
+        string ANSWER "관리자 답변"
+        string AI_ANSWER "AI 답변 (따로 저장)"
+        string DDATE "소프트 삭제"
+    }
+    QA_SEND_LOG {
+        number NO PK
+        number QNO FK
+        int STYPE "알림 · 인증번호"
+        string RESULT "성공 여부"
+        string MSG "실패 메시지"
+    }
+    ATTACH {
+        number NO PK
+        string TNAME "대상 테이블"
+        number BNO "대상 글번호"
+        string NAME "원래 파일명"
+        string SNAME "UUID 저장명"
+    }
+    CHAT_SESSION {
+        string NO PK
+        number MNO FK
+        string GNO "비회원 식별"
+        int ENDFLOW "진행 상태"
+        number QNO FK "연결된 문의"
+        string CLOSEDAT
+        int SATISFY "만족도"
+        int SREASON "불만족 사유"
+    }
+    CHAT_LOG {
+        number NO PK
+        string SNO FK
+        int SENDER "사용자 · AI · 시스템"
+        int MTYPE "메뉴 선택 · 자유 입력 · AI 답변"
+        number CNO FK
+    }
+    CHAT_MENU {
+        number NO PK
+        number PNO FK "상위 메뉴"
+        int STEP "1 · 2 · 3단계"
+        string LABEL
+        string ANSWER
+    }
+    CHAT_STATS_AI {
+        number NO PK
+        int DAYS "7 · 30 · 90일"
+        number SCORE "0~10"
+        string SUMMARY
+        string WEAK_POINTS
+    }
+```
 
 | 고민 | 선택 | 이유 |
 |---|---|---|
