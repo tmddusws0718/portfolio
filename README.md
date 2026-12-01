@@ -1,10 +1,10 @@
-# 김승연 | Frontend · AI Service Developer
+# 김승연 | 풀스택 · AI 서비스 개발자
 
-> **화면을 만들던 퍼블리셔가, LLM 기능을 실제 서비스 화면까지 연결하는 개발자가 되었습니다.**
+> **`Spring Boot` 백엔드 · `FastAPI` LLM 서버 · `React` 화면을 한 기능 안에서 끝까지 연결합니다.**
 >
-> 3년 9개월간 정부24 · 정부24plus 등 **공공 · 기업 사이트의 반응형 화면**을 구축했고,
-> 4인 AI 팀 프로젝트 **Allimio**에서는 **LangGraph 기반 RAG 상담 챗봇**과 **고객센터 AI 기능 4종**을
-> React 화면 → Spring Boot API → FastAPI AI 서버까지 끝까지 구현했습니다.
+> 4인 AI 팀 프로젝트 **Allimio**에서 고객센터 · 구독결제 · AI 상담 도메인을 맡아
+> **DB 테이블 설계 → Spring Boot API(팀 내 최다 79커밋) → FastAPI LangGraph RAG 서버 → React 화면**까지 직접 구현했습니다.
+> 그 바탕에는 정부24 · 정부24plus 등 **공공 · 기업 사이트 화면을 3년 9개월간 구축한 실무 경력**이 있습니다.
 
 📧 이메일 (직접 입력) ・ 📝 [Notion 포트폴리오](노션 주소 입력)
 
@@ -14,7 +14,7 @@
 
 | 구분 | 프로젝트 | 핵심 | 역할 |
 |---|---|---|---|
-| **AI 팀 프로젝트** | [Allimio — 무인매장 AI 실시간 관제](#-ai-팀-프로젝트--allimio) | LangGraph · RAG · Ollama(Gemma) · FastAPI · Spring Boot · React | **FE 담당 · AI 고객 응대 기능 전담** |
+| **AI 팀 프로젝트** | [Allimio — 무인매장 AI 실시간 관제](#-ai-팀-프로젝트--allimio) | Spring Boot · JPA · Oracle · FastAPI · LangGraph · RAG · React | **고객센터 · 구독결제 · AI 상담 도메인 (DB → API → AI → 화면)** |
 | **실무 — 공공 플랫폼** | [정부24plus · 정부24 · 혜택알리미 외](#-공공-플랫폼) | KRDS 디자인 시스템, 웹 · 앱 반응형 | 퍼블리셔 (가이드라인 제작 · 화면 구축) |
 | **실무 — 브랜드 · 커머스** | [빵꾸똥꾸문구야 · NEX B2B 외](#-브랜드--커머스) | 웹 · 앱 적응형, 인터랙션 | 퍼블리셔 (소규모 팀장 · 단독 구축) |
 
@@ -24,8 +24,9 @@
 
 | 분류 | 기술 |
 |---|---|
-| **AI · LLM** | `LangGraph` `LangChain` `RAG` `ChromaDB` `Ollama(Gemma)` `bge-m3 임베딩` `Pydantic 구조화 출력` `Python` `FastAPI` |
-| **Backend** | `Java` `Spring Boot` `Spring Data JPA` `Spring Security` `JWT` `Spring Mail` `REST API` `WebSocket` `Oracle` |
+| **Backend** | `Java` `Spring Boot` `Spring Data JPA` `Spring Security` `JWT` `Spring Mail` `@Scheduled` `REST API` `WebSocket` |
+| **Database** | `Oracle` `JPA 엔티티 설계` `ERD(ERDCloud)` |
+| **AI · LLM** | `Python` `FastAPI` `LangGraph` `LangChain` `RAG` `ChromaDB` `Ollama(Gemma)` `bge-m3 임베딩` `Pydantic 구조화 출력` |
 | **Frontend** | `React` `TypeScript` `Vite` `Zustand` `Axios` `Recharts` `HTML5` `CSS3` `JavaScript` `jQuery` |
 | **퍼블리싱** | `웹 접근성` `웹 표준` `반응형 · 적응형` `크로스브라우징` `KRDS(정부 디자인 시스템)` |
 | **협업** | `Git` `GitHub` |
@@ -35,16 +36,26 @@
 ## 🤖 AI 팀 프로젝트 — Allimio
 
 > **무인 매장 AI 실시간 관제 시스템** ・ 솔데스크 4인 팀 ・ 2026.07 ~ 2026.10
-> **역할: FE 담당 (화면 디자인 · 공통 UI 가이드라인) + AI 고객 응대 기능 전담 (챗봇 · 문의 · FAQ · 만족도)**
+> **역할: 고객센터 · 구독결제 · AI 상담 도메인 담당 — DB 설계, Spring Boot API, FastAPI AI 서버, React 화면 + 팀 공통 UI 가이드라인**
+> 📝 [팀 프로젝트 전체 소개(노션)](https://app.notion.com/p/2-PL-AI-DA-FE-LLM-3c26346862fc80f0bf2efbbc1b73688c) — 기획 배경, 시스템 아키텍처, API 설계, ERD, 멘토 피드백 ・ 🗄️ [ERD](https://www.erdcloud.com/d/6byApqh62bZJSc3ei)
 
 무인 매장 CCTV 영상을 엣지 장비(Jetson Nano)와 GPU 서버(NVIDIA H200)의 AI가 분석해 이상행동 6종을 감지하고,
-점주에게 웹 · 문자 · 메일로 알리는 관제 서비스입니다. 저는 **점주와 고객이 직접 만나는 고객 응대 영역을 LLM으로 자동화**하는 일을 맡았습니다.
+점주에게 웹 · 문자 · 메일로 알리는 관제 서비스입니다. 저는 **점주와 고객이 직접 만나는 영역 — 고객센터, 구독 · 결제, AI 상담**을 맡아
+테이블 설계부터 화면까지 한 사람이 끝까지 만들었습니다.
 
-| 저장소 | 구성 |
-|---|---|
-| [team2_react_v1](https://github.com/eong98/team2_react_v1) | 프론트엔드 (React · TypeScript · Vite) |
-| [team2_jpa_v1](https://github.com/eong98/team2_jpa_v1) | 비즈니스 백엔드 (Spring Boot · JPA · Oracle) |
-| [team2_fastapi_v1](https://github.com/eong98/team2_fastapi_v1) | AI 서버 (FastAPI · LangGraph · ChromaDB · Ollama) |
+```
+[ React ] ──REST · 쿠키 JWT──▶ [ Spring Boot ] ──JPA──▶ [ Oracle ]   ← 고객센터 · 구독결제 도메인 (테이블 14개)
+    │                              │  ▲
+    │ WebSocket (10분 티켓)         │  │ 문의 AI 답변 · FAQ 추천 · 만족도 분석 요청 (서버 대 서버)
+    ▼                              ▼  │
+[ FastAPI · LangGraph ] ──▶ [ ChromaDB(bge-m3) ] + [ Ollama Gemma · H200 GPU ]   ← AI 상담 · 메뉴 생성
+```
+
+| 저장소 | 구성 | 팀 전체 규모 |
+|---|---|---|
+| [team2_react_v1](https://github.com/eong98/team2_react_v1) | 프론트엔드 (React · TypeScript · Vite) | 회원 · 관리자 전체 화면 |
+| [team2_jpa_v1](https://github.com/eong98/team2_jpa_v1) | 비즈니스 백엔드 (Spring Boot · JPA · Oracle) | REST API 196개 · 테이블 약 40개 |
+| [team2_fastapi_v1](https://github.com/eong98/team2_fastapi_v1) | AI 서버 (FastAPI · LangGraph · ChromaDB · Ollama) | AI API 28개 |
 
 ### 내가 만든 AI 기능
 
@@ -140,6 +151,52 @@
 
 ---
 
+### 🧱 백엔드 — 맡은 도메인을 API부터 끝까지 (Spring Boot · JPA)
+
+**구독 · 결제 도메인**
+- **구독 생애주기** — 요금제 · CCTV 대수 선택 → 결제 → 매장 연결 → 갱신 · 대수 변경 · 취소까지 한 흐름으로 구현
+- **금액 계산기 분리** — 남은 기간 일할 환불, 기간 연장 추가금, 대수 증감 정산 같은 금액 · 기간 계산을 `ShopOrderCaculator`로 모아 서비스 로직과 분리
+- **변경은 승인제** — 대수 변경은 회원이 신청하고, 관리자가 실제 CCTV 설치를 마친 뒤 승인 · 반려 (반려 시 신청 때 결제한 금액 환불)
+- **등급 자동 전환 + 배치** — 첫 구독 결제 시 회원 → 점주로 전환, 매일 0시 `@Scheduled`로 만료 구독을 확인해 남은 구독이 없는 점주는 일반 회원으로 되돌림
+- **매출 통계** — 결제에서 취소 · 환불을 뺀 순매출을 일별 · 구독권별 · 결제수단별로 집계
+- 실제 결제 대행사(PG) 연동 없이 결제 흐름까지 구현
+
+**고객센터 도메인 (공지 · 1:1 문의 · FAQ)**
+- **회원 / 비회원 / 관리자 API 분리** — 회원번호와 역할은 화면이 보낸 값이 아니라 **로그인 토큰(쿠키 JWT)에서 읽도록** 변경
+- **비회원 비밀글** — 비밀번호는 `PasswordEncoder`로 암호화 저장, 확인에 성공하면 그 글 전용 10분 토큰 발급, 5회 실패 시 10분 잠금
+- **열 수 없는 비밀글은 `200 + locked`로 응답** — 401/403이면 공통 axios가 로그인 화면으로 보내 버려, 비회원이 비밀번호를 입력할 기회가 사라지는 문제를 막음
+- **삭제 정책** — 문의 · 공지는 소프트 삭제 + 관리자 [삭제된 글] 탭에서 영구 삭제, FAQ는 실제 삭제
+- **메일** — 답변 등록 알림, 비회원 비밀번호 재설정 인증번호, 발송 성공 · 실패 이력 저장 (Spring Mail)
+
+**첨부파일 · AI 서버 연동**
+- **첨부파일** — 저장 파일명 UUID, 저장 폴더 밖 경로(`../`) 차단, 글 주인만 등록 · 삭제
+- **Spring → FastAPI 서버 대 서버 연동** — 문의 AI 답변은 문의 저장 후 백그라운드로 요청하고 실패 시 1분 · 5분 뒤 재시도, FAQ 추천은 Spring이 문의 데이터를 넘기고 FastAPI는 DB를 읽지 않도록 역할 분리
+- **챗봇 상담 세션** — 상담방 · 대화 로그 API, 5분마다 `@Scheduled`로 30분 미활동 상담 자동 종료, 챗봇 연결용 10분 티켓 발급
+
+---
+
+### 🗄️ DB 설계 — 고민한 것과 선택
+
+고객센터 · 구독결제 · 챗봇 도메인의 테이블 **14개**를 설계했습니다.
+`NOTICE` `QA` `QA_SEND_LOG` `ATTACH` `CHAT_SESSION` `CHAT_LOG` `CHAT_MENU` `CHAT_STATS_AI` `SHOP_PLAN` `SHOP_ORDER` `SHOP_ORDER_PENDING` `SHOP_ORDER_LOG` `SHOP_PAYMENT` `SHOP_REFUND`
+
+| 고민 | 선택 | 이유 |
+|---|---|---|
+| 구독 변경을 바로 반영할까? | 변경 신청은 **`SHOP_ORDER_PENDING`에 따로 저장**하고, 승인 시에만 `SHOP_ORDER`에 반영 | 관리자가 CCTV 설치를 마치기 전까지 원래 구독이 그대로 유지되어야 하고, 반려도 깔끔하게 처리 가능 |
+| 구독 이력은 어떻게 남길까? | 결제 · 매장연결 · 갱신 · 취소마다 **`SHOP_ORDER_LOG`에 이벤트를 한 줄씩 추가** (수정 API 없음) | 현재 상태 테이블과 이력을 분리해, 구독 상세의 "전체 이력"을 그대로 보여줄 수 있음 |
+| 환불을 결제 행에서 고칠까? | 원래 결제 행은 그대로 두고 **환불액을 결제취소 행으로 추가**, 계좌 · 처리 상태는 `SHOP_REFUND`에 분리 | 결제 기록을 덮어쓰지 않아 순매출 = 결제완료 − 결제취소로 언제든 다시 계산 가능 |
+| 결제 당시 가격은? | 주문에 **결제 시점의 대당 단가(`BPRICE`)를 복사 저장** | 나중에 요금제 가격이 바뀌어도 환불 · 정산 금액이 달라지지 않도록 |
+| 주문번호를 시퀀스로? | **랜덤 문자열로 직접 발급** | 연속 번호면 다른 사람의 주문번호를 쉽게 추측할 수 있어서 |
+| 매장 연결 시점이 다른데? | 주문의 매장 번호(`SNO`)는 **결제 시점엔 비워 두고 매장 선택 확정 때 채움** | 결제와 매장 연결이 화면상 별도 단계라서 |
+| 여러 게시판의 첨부를 한 테이블에? | `ATTACH` 하나를 쓰되 **대상 테이블(`TNAME`) + 글번호(`BNO`)로 구분** | 글번호만으로 찾다가 공지 1번과 문의 1번의 첨부가 섞이는 문제가 있었음 |
+| 글 삭제와 파일 삭제 순서는? | **글 삭제가 성공한 뒤에 파일 삭제** | 순서가 반대면 글 삭제가 실패해도 첨부는 이미 사라짐 — 실패해도 쓰이지 않는 파일만 남게 (멘토 피드백 반영) |
+| AI 답변을 관리자 답변에 넣을까? | `QA`에 **`AI_ANSWER` · `AI_ADATE` 컬럼을 따로** 둠 | 답변 상태(대기 · 완료)와 관리자 업무 흐름을 그대로 두고 AI 답변만 덧붙이기 위해 |
+| 동시 조회 때 답변이 사라짐 | `QA`에 **`@DynamicUpdate`(바뀐 컬럼만 UPDATE)**, 조회수는 **DB에서 한 번에 +1** | 상세 조회(조회수 +1)가 읽어 둔 예전 값으로 방금 저장된 답변을 덮어쓰던 문제 해결 |
+| 메일 실패를 어떻게 확인? | `QA_SEND_LOG`에 **성공 여부(`RESULT`) + 실패 메시지** 저장 | 관리자가 발송 이력 화면에서 실패 건을 바로 확인 |
+| AI 분석은 매번 새로? | `CHAT_STATS_AI`에 **기간별 한 줄만 두고 다시 분석하면 덮어씀** | 같은 기간 분석이 쌓이지 않고, 다음 방문 때 바로 결과 표시 |
+
+---
+
 ### 🔧 트러블슈팅
 
 | 문제 | 원인 | 해결 | 결과 |
@@ -150,11 +207,10 @@
 
 ---
 
-### 🧩 그 외 담당 기능
+### 🎨 프론트엔드
 
-- **FE 공통** — 화면 디자인과 공통 UI 가이드라인, 메인페이지 · 요금제 안내
-- **고객센터** — 공지사항 · 1:1 문의 · FAQ (회원 / 비회원 / 관리자), 첨부파일, 답변 알림 메일 · 발송 이력
-- **구독권** — 요금제 · CCTV 대수 선택, 결제 흐름(PG 미연동), 구독내역 · 변경 신청, 관리자 승인 · 매출 통계
+- **팀 공통 UI 가이드라인** — 퍼블리싱 경력을 살려 화면 디자인과 공통 컴포넌트 규칙을 만들고 팀 전체 화면에 적용
+- **담당 화면** — 메인페이지 · 요금제 안내, 고객센터(회원 · 비회원 · 관리자), 챗봇 상담 창, 구독권 결제 · 구독내역 · 변경 신청, 관리자 FAQ AI 추천 · 옵션메뉴 · 만족도 통계 · 매출 통계
 
 ---
 
